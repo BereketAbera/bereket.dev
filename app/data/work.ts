@@ -175,7 +175,7 @@ export const work: Work[] = [
     demonstrates: 'Frontend ownership and hands-on API and SQL delivery on a large product.',
     evidence: 'employer',
     status: 'Past contract',
-    period: 'May 2023 to November 2026',
+    period: 'May 2023 to October 2026',
     years: '2023 to 2026',
     built: [],
     links: [
