@@ -7,7 +7,7 @@ Status: draft for your review. Nothing here has been applied to GitHub. Apply th
 | Field | Proposed value |
 |---|---|
 | Name | Bereket Abera |
-| Bio (under 160 characters) | Senior software engineer. Frontend depth in Vue, Nuxt and TypeScript, full-stack when the feature needs it. Open to senior roles and contract work. |
+| Bio (under 160 characters) | Senior software engineer: React, Next.js, Vue and TypeScript interfaces and the Node.js, Python, .NET and SQL behind them. Open to senior and contract roles. |
 | Website | https://bereket.dev |
 | Company | Acelab |
 | Location | Addis Ababa, Ethiopia |

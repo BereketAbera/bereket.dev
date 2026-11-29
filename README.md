@@ -1,6 +1,6 @@
 # bereket.dev
 
-Source of [bereket.dev](https://bereket.dev), the portfolio of Bereket Abera, a senior software engineer in Addis Ababa, frontend first and full-stack when the feature needs it.
+Source of [bereket.dev](https://bereket.dev), the portfolio of Bereket Abera, a senior software engineer in Addis Ababa.
 
 The site is written to be read at three depths. The first screen gives readers my role, contact links and a PDF download. The homepage renders the résumé directly, with links to detailed case studies. The same résumé component also powers the standalone, print-friendly `/resume` page.
 
