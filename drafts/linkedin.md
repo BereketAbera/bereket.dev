@@ -6,13 +6,11 @@ Keep the job title at Acelab as Senior Frontend Engineer. "Senior software engin
 
 ## Headline
 
-Recommended (under LinkedIn's 220-character limit):
+Live on LinkedIn since 2026-11-29 (under LinkedIn's 220-character limit):
 
-> Senior Software Engineer | Frontend depth in Vue, Nuxt and TypeScript | Full-stack when the feature needs it | Open to senior roles and contract work
+> Senior Software Engineer (Full-Stack) | React, Next.js, Vue and TypeScript interfaces and the Node.js, Python, .NET and SQL behind them | Open to senior and contract roles
 
-Alternatives:
-
-> Senior Frontend Engineer | Complex product interfaces in Vue, Nuxt and React | Full-stack when the feature needs it
+Alternative:
 
 > Senior Software Engineer | I build complex product interfaces and carry them through to production
 
