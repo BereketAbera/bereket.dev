@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { education, experience } from '~/data/experience'
 import { facts, mailto, profile } from '~/data/profile'
+import { referenceBuilds, referenceIntro, resumeReferenceBuilds } from '~/data/reference'
 import { resume } from '~/data/resume'
 import type { Role } from '~/data/types'
 import { caseStudies, projects as personalProjects } from '~/data/work'
@@ -47,6 +48,15 @@ const projects = computed(() => (props.landing ? [...personalProjects, ...produc
   note: item.kicker,
   part: item.myPart,
 })))
+
+// The home page shows every reference build as a card; the résumé names a few in one short list.
+const references = resumeReferenceBuilds.map(item => ({
+  slug: item.slug,
+  title: item.title,
+  url: item.links.find(link => link.kind === 'live')?.href,
+  stack: item.stack,
+  note: item.kicker,
+}))
 </script>
 
 <template>
@@ -247,13 +257,76 @@ const projects = computed(() => (props.landing ? [...personalProjects, ...produc
             {{ item.part }}
           </p>
         </li>
-        <li
-          v-if="landing"
-          class="no-print case-study-link"
-        >
-          <NuxtLink to="/lab">Browse experiments and earlier work</NuxtLink>
-        </li>
       </ul>
+    </section>
+
+    <section
+      class="part sheet"
+      aria-labelledby="reference-builds"
+    >
+      <h2
+        id="reference-builds"
+        class="label heading"
+      >
+        Reference builds
+      </h2>
+      <div
+        v-if="landing"
+        class="main wide"
+      >
+        <p class="lede">
+          {{ referenceIntro }}
+        </p>
+        <ul class="builds">
+          <li
+            v-for="item in referenceBuilds"
+            :key="item.slug"
+            :class="{ row: item.weight === 'compact' }"
+          >
+            <ReferenceBuildCard :item="item" />
+          </li>
+        </ul>
+        <p class="no-print case-study-link lab-link">
+          <NuxtLink to="/lab">Browse experiments and earlier work</NuxtLink>
+        </p>
+      </div>
+      <div
+        v-else
+        class="main"
+      >
+        <p class="reference-intro">
+          {{ referenceIntro }}
+        </p>
+        <ul>
+          <li
+            v-for="item in references"
+            :key="item.slug"
+            class="project"
+          >
+            <h3 class="project-title">
+              <ExtLink
+                v-if="item.url"
+                :href="item.url"
+              >{{ item.title }}</ExtLink>
+              <template v-else>
+                {{ item.title }}
+              </template>
+            </h3>
+            <p class="project-meta">
+              {{ item.stack }}
+            </p>
+            <p
+              v-if="item.url"
+              class="data project-url"
+            >
+              {{ bare(item.url) }}
+            </p>
+            <p class="project-note">
+              {{ item.note }}
+            </p>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <section
@@ -507,6 +580,42 @@ const projects = computed(() => (props.landing ? [...personalProjects, ...produc
   display: none;
 }
 
+/* Reference builds: cards on the home page, one short list on the résumé. */
+.wide {
+  max-width: none;
+}
+.builds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.75rem 2rem;
+  margin-top: 1.5rem;
+}
+@media (width >= 40rem) {
+  .builds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Compact builds run the full width as a row, with a smaller screenshot. */
+  .builds > .row {
+    grid-column: 1 / -1;
+    padding-top: 2rem;
+    border-top: 1px solid var(--hair);
+  }
+  .builds > .row + .row {
+    margin-top: -0.75rem;
+  }
+}
+.lab-link {
+  margin-top: 2rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--hair);
+}
+.reference-intro {
+  max-width: 42rem;
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
 /* ---------- Print: A4, black on white, at most two pages ---------- */
 
 @media print {
@@ -729,6 +838,19 @@ const projects = computed(() => (props.landing ? [...personalProjects, ...produc
     margin-top: 1pt;
     font-size: 9.2pt;
     line-height: 1.38;
+  }
+
+  .builds {
+    display: block;
+    margin-top: 4pt;
+  }
+  .builds > li + li {
+    margin-top: 6pt;
+  }
+  .reference-intro {
+    max-width: none;
+    margin-bottom: 4pt;
+    font-size: 8.8pt;
   }
 }
 </style>

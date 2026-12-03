@@ -3,6 +3,7 @@ import { profile } from '~/data/profile'
 
 const nav = [
   { label: 'Selected work', to: '/#projects' },
+  { label: 'Reference builds', to: '/#reference-builds' },
 ]
 
 const open = ref(false)

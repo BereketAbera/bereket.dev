@@ -22,11 +22,12 @@ Claims and the evidence behind them live in typed data files, not scattered thro
 | [`app/data/work.ts`](app/data/work.ts) | Projects and case studies: what each is, what is mine, what came from elsewhere, what each technology enabled, links and screenshots |
 | [`app/data/experience.ts`](app/data/experience.ts) | Roles and education |
 | [`app/data/resume.ts`](app/data/resume.ts) | Résumé summary and compact skills |
+| [`app/data/reference.ts`](app/data/reference.ts) | Reference builds: working projects on fictional data, each with its tests, kept apart from employer work and personal projects |
 | [`app/data/lab.ts`](app/data/lab.ts) | Experiments and older public code, kept apart from the case studies (shown at `/lab`) |
 
 `tests/unit/content.test.ts` fails if a capability points at a case study that does not exist, if a project is missing its statement of what is mine, if an upstream project is uncredited, if a screenshot is missing, unlabeled or heavier than its budget, if published text uses curly quotes or em dashes, or if a ticket ID, PR number, staging URL or phone number slips into the source. Internal names are checked against a private denylist passed in at test time (`CONTENT_DENYLIST=<file>`).
 
-Every piece of work is labeled by evidence type, and every screenshot says where it came from: the live site, a local preview with sample data, or the hosted instance's monitoring.
+Every piece of work is labeled by evidence type, and every screenshot says where it came from: the live site, a local preview with sample data, the hosted instance's monitoring, or a reference build on fictional data. A reference build links its source only where the repository is public.
 
 Employer work describes my part and the decisions behind it. It contains no code, internal names or customer names; figures from internal benchmarks or offline replays are labeled as such.
 
