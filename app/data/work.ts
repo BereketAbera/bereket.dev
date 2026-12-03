@@ -207,4 +207,21 @@ export const evidenceLabel: Record<EvidenceKind, string> = {
   employer: 'Employment',
   project: 'Personal project',
   product: 'Own product, in development',
+  reference: 'Reference build · fictional data',
+}
+
+/** The home-page section a kind of work is listed in: where a breadcrumb leads back to. */
+export const evidenceSection: Record<EvidenceKind, { label: string, to: string }> = {
+  employer: { label: 'Experience', to: '/#experience' },
+  project: { label: 'Projects', to: '/#projects' },
+  product: { label: 'Projects', to: '/#projects' },
+  reference: { label: 'Reference builds', to: '/#reference-builds' },
+}
+
+/** What a page says about the code when it links no repository. */
+export const privateCodeNote: Record<EvidenceKind, string> = {
+  employer: 'Private (employer)',
+  project: 'Not linked from this site',
+  product: 'Private repository',
+  reference: 'Private repository',
 }

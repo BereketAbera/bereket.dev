@@ -3,7 +3,7 @@ import type { EvidenceKind } from '~/data/types'
 import { evidenceLabel } from '~/data/work'
 
 const props = defineProps<{ kind: EvidenceKind }>()
-/** Filled square: running in production. Hollow: still being built. */
+/** Filled square: running, in production or as a live reference build. Hollow: still being built. */
 const shipped = computed(() => props.kind !== 'product')
 </script>
 

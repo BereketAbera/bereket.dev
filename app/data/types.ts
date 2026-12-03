@@ -6,6 +6,7 @@ export type EvidenceKind =
   | 'employer' // done at an employer; the code is private
   | 'project' // my own project, deployed and public
   | 'product' // my own product, still in development
+  | 'reference' // a reference build: my own working project on fictional data
 
 export interface ExternalLink {
   label: string
@@ -13,8 +14,11 @@ export interface ExternalLink {
   kind: 'live' | 'repo' | 'demo' | 'store' | 'docs' | 'package' | 'public-page'
 }
 
-/** Where a screenshot came from. The site always says, so a local preview can't pass for the live product. */
-export type ShotSource = 'live' | 'local' | 'monitoring'
+/**
+ * Where a screenshot came from. The site always says, so a local preview can't pass for
+ * the live product, and a reference build's fictional data can't pass for real records.
+ */
+export type ShotSource = 'live' | 'local' | 'monitoring' | 'reference'
 
 export interface Shot {
   /** Path under /img/projects without the width suffix, e.g. "frameflow/studio". */
@@ -84,6 +88,28 @@ export interface Work {
   weight: ProjectWeight
   /** Whether /work/<slug> exists. Case studies are only written where the evidence earns one. */
   caseStudy: boolean
+}
+
+/**
+ * A reference build: my own working project on fictional data, with its tests. Kept apart
+ * from `Work` so it can never be read as employer work or as a product with users.
+ */
+export interface ReferenceBuild {
+  slug: string
+  /** Name used on the card and in the résumé list. */
+  title: string
+  /** The one-line version: what it is, in a sentence or two. */
+  kicker: string
+  /** Main technologies, as one comma-separated line. */
+  stack: string
+  evidence: 'reference'
+  /** The live link first, then the source link, which is present only where the repository is public. */
+  links: ExternalLink[]
+  shots: Shot[]
+  /** 'feature' cards get more room than 'compact' ones. */
+  weight: Extract<ProjectWeight, 'feature' | 'compact'>
+  /** Whether the résumé names it. */
+  resume: boolean
 }
 
 /** Something a reader can open: a case study (by slug) or a URL / home-page anchor. */

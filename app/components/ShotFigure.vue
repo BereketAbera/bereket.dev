@@ -18,6 +18,7 @@ const sourceLabel: Record<ShotSource, string> = {
   live: 'Live site',
   local: 'Local preview · sample data',
   monitoring: 'Hosted instance',
+  reference: 'Fictional data',
 }
 
 const widths = computed(() => props.shot.widths ?? [960, 1600])

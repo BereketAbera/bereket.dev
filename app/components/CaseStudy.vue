@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { profile } from '~/data/profile'
-import { caseStudies, evidenceLabel, findWork } from '~/data/work'
+import { caseStudies, evidenceLabel, evidenceSection, findWork, privateCodeNote } from '~/data/work'
 
 const props = defineProps<{
   slug: string
@@ -41,7 +41,7 @@ const repo = computed(() => item.links.find(link => link.kind === 'repo'))
     >
       <ol class="flex gap-2">
         <li>
-          <NuxtLink :to="item.evidence === 'employer' ? '/#experience' : '/#projects'">{{ item.evidence === 'employer' ? 'Experience' : 'Projects' }}</NuxtLink>
+          <NuxtLink :to="evidenceSection[item.evidence].to">{{ evidenceSection[item.evidence].label }}</NuxtLink>
         </li>
         <li aria-hidden="true">
           /
@@ -133,7 +133,7 @@ const repo = computed(() => item.links.find(link => link.kind === 'repo'))
                 :href="repo.href"
               >{{ repo.label }}</ExtLink>
               <template v-else>
-                {{ item.evidence === 'employer' ? 'Private (employer)' : item.evidence === 'product' ? 'Private repository' : 'Not linked from this site' }}
+                {{ privateCodeNote[item.evidence] }}
               </template>
             </dd>
           </div>
