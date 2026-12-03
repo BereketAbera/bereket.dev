@@ -5,8 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { capabilities } from '../../app/data/capabilities'
 import { experience } from '../../app/data/experience'
 import { lab } from '../../app/data/lab'
-import { mailto, profile } from '../../app/data/profile'
-import { projects, work } from '../../app/data/work'
+import { facts, mailto, profile } from '../../app/data/profile'
+import { referenceBuilds, referenceIntro, resumeReferenceBuilds } from '../../app/data/reference'
+import { evidenceLabel, evidenceSection, privateCodeNote, projects, work } from '../../app/data/work'
 
 // The wiring between what the site claims and the evidence behind it. These
 // tests read the data files and page sources, never the prose, so they keep
@@ -101,6 +102,7 @@ describe('list keys', () => {
   // Each of these is a v-for :key; a duplicate makes Vue reuse the wrong row.
   it('are unique', () => {
     expect(duplicates(allSlugs), 'work slugs').toEqual([])
+    expect(duplicates([...allSlugs, ...referenceBuilds.map(item => item.slug)]), 'reference build slugs').toEqual([])
     expect(duplicates(capabilities.map(cap => cap.id)), 'capability ids').toEqual([])
     expect(duplicates(experience.map(role => role.org)), 'experience orgs').toEqual([])
     expect(duplicates(lab.map(entry => entry.title)), 'lab titles').toEqual([])
@@ -110,6 +112,10 @@ describe('list keys', () => {
     for (const item of work) {
       expect(duplicates(item.links.map(link => link.href)), `links in ${item.slug}`).toEqual([])
       expect(duplicates(item.built.map(note => note.tech)), `tech notes in ${item.slug}`).toEqual([])
+      expect(duplicates(item.shots.map(shot => shot.file)), `shots in ${item.slug}`).toEqual([])
+    }
+    for (const item of referenceBuilds) {
+      expect(duplicates(item.links.map(link => link.href)), `links in ${item.slug}`).toEqual([])
       expect(duplicates(item.shots.map(shot => shot.file)), `shots in ${item.slug}`).toEqual([])
     }
   })
@@ -172,7 +178,7 @@ describe('project entries', () => {
 })
 
 describe('screenshots', () => {
-  const shots = work.flatMap(item => item.shots.map(shot => ({ ...shot, slug: item.slug })))
+  const shots = [...work, ...referenceBuilds].flatMap(item => item.shots.map(shot => ({ ...shot, slug: item.slug })))
 
   /** Width and height from a WebP file's header (VP8, VP8L and VP8X encodings). */
   function webpSize(file: string): { width: number, height: number } {
@@ -215,6 +221,71 @@ describe('screenshots', () => {
   })
 })
 
+describe('reference builds', () => {
+  const publicRepos = ['readonly-mcp-server', 'tallyfield']
+  const text = (item: (typeof referenceBuilds)[number]) => [item.title, item.kicker, item.stack, ...item.shots.flatMap(shot => [shot.alt, shot.caption, shot.host])]
+
+  it('lists the six in home-page order', () => {
+    expect(referenceBuilds.map(item => item.title)).toEqual(['Hallowgrain', 'Extraction review', 'Fleet dispatch board', 'Harrowquay', 'Read-only MCP server', 'Tallyfield'])
+    expect(referenceBuilds.filter(item => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)).map(item => item.slug)).toEqual([])
+  })
+
+  it('labels every one as a reference build on fictional data', () => {
+    expect(evidenceLabel.reference).toBe('Reference build · fictional data')
+    expect(referenceBuilds.filter(item => item.evidence !== 'reference').map(item => item.slug)).toEqual([])
+    expect(referenceIntro).toBe('Working projects on fictional data, each with its tests.')
+  })
+
+  it('says what each one is and what it is built with', () => {
+    expect(referenceBuilds.filter(item => item.kicker.trim().length < 40 || !item.stack.trim()).map(item => item.slug)).toEqual([])
+  })
+
+  it('gives every one a live link, and a source link only where the repository is public', () => {
+    for (const item of referenceBuilds) {
+      const live = item.links.filter(link => link.kind === 'live')
+      const source = item.links.filter(link => link.kind === 'repo')
+      expect(live, `${item.slug} live links`).toHaveLength(1)
+      expect(live[0]?.label, item.slug).toBe('Live')
+      expect(item.links.every(link => isHttps(link.href)), `${item.slug} links use https`).toBe(true)
+      expect(item.links, `${item.slug} has only live and source links`).toHaveLength(live.length + source.length)
+      if (publicRepos.includes(item.slug)) {
+        expect(source, `${item.slug} source links`).toHaveLength(1)
+        expect(source[0]?.label, item.slug).toBe('Source')
+        expect(source[0]?.href.startsWith(`${profile.links.github}/`), `${item.slug} source is under my GitHub account`).toBe(true)
+      }
+      else {
+        expect(source, `${item.slug} must not link a private repository`).toEqual([])
+      }
+    }
+  })
+
+  it('shows one or two screenshots each, marked as fictional data', () => {
+    expect(referenceBuilds.filter(item => item.shots.length < 1 || item.shots.length > 2).map(item => item.slug)).toEqual([])
+    expect(referenceBuilds.flatMap(item => item.shots.filter(shot => shot.source !== 'reference').map(shot => shot.file))).toEqual([])
+    // The other sources describe my own running projects; none of those may borrow this one.
+    expect(work.flatMap(item => item.shots.filter(shot => shot.source === 'reference').map(shot => shot.file))).toEqual([])
+  })
+
+  it('gives the first four more room, and names those four on the résumé', () => {
+    expect(referenceBuilds.map(item => item.weight)).toEqual(['feature', 'feature', 'feature', 'feature', 'compact', 'compact'])
+    expect(resumeReferenceBuilds.map(item => item.title)).toEqual(['Hallowgrain', 'Extraction review', 'Fleet dispatch board', 'Harrowquay'])
+  })
+
+  it('never presents one as employer work, client work or a product with customers', () => {
+    // "OAuth client credentials" is a protocol term, not a client.
+    const claim = /\b(?:clients?(?! credentials)|customers?|employers?|contracts?|hired|paid)\b/i
+    expect(referenceBuilds.flatMap(item => text(item).filter(line => claim.test(line)).map(line => `${item.slug}: ${line.slice(0, 80)}`))).toEqual([])
+    expect(work.filter(item => (item.evidence as string) === 'reference').map(item => item.slug), 'reference builds stay out of app/data/work.ts').toEqual([])
+  })
+
+  it('handles the kind everywhere a page switches on it', () => {
+    for (const map of [evidenceLabel, evidenceSection, privateCodeNote]) expect(Object.keys(map).sort()).toEqual(['employer', 'product', 'project', 'reference'])
+    // The breadcrumb target is a real section of the home page.
+    expect(read('app/components/ResumeDocument.vue')).toMatch(/\sid="reference-builds"/)
+    expect(evidenceSection.reference.to).toBe('/#reference-builds')
+  })
+})
+
 describe('experience', () => {
   it('links only to case studies that exist', () => {
     const missing = experience.flatMap(role => (role.work && !slugs.has(role.work) ? [`${role.org} → ${role.work}`] : []))
@@ -237,11 +308,20 @@ describe('experience', () => {
 describe('page metadata', () => {
   it('keeps meta descriptions within 160 characters', () => {
     expect(profile.description.length, 'profile.description').toBeLessThanOrEqual(160)
+    expect(profile.description, 'the description and the headline name the same three things').toMatch(/interfaces, APIs and AI integrations/)
+    expect(profile.headline).toBe('I build data-heavy interfaces, the APIs behind them, and AI integrations.')
     for (const item of work.filter(entry => entry.caseStudy)) expect(item.metaDescription.length, item.slug).toBeLessThanOrEqual(160)
   })
 
   it('keeps case-study titles short enough for search results', () => {
     for (const item of work.filter(entry => entry.caseStudy)) expect(`${item.metaTitle} · ${profile.name}`.length, item.slug).toBeLessThanOrEqual(65)
+  })
+})
+
+describe('profile facts', () => {
+  it('keeps the labels the résumé reads, and lists MCP and LLM features among the other tools', () => {
+    expect(facts.map(fact => fact.label)).toEqual(expect.arrayContaining(['Deepest in', 'Also work in']))
+    expect(facts.find(fact => fact.label === 'Also work in')?.value).toMatch(/, MCP, LLM features$/)
   })
 })
 
@@ -263,6 +343,7 @@ describe('links and contact', () => {
     const hrefs = [
       ...Object.values(profile.links).filter((href): href is string => typeof href === 'string'),
       ...work.flatMap(item => item.links.map(link => link.href)),
+      ...referenceBuilds.flatMap(item => item.links.map(link => link.href)),
       ...lab.map(entry => entry.link.href),
     ]
     expect(hrefs.filter(href => !isHttps(href))).toEqual([])

@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { profile } from '../../app/data/profile'
+import { referenceBuilds, referenceIntro, resumeReferenceBuilds } from '../../app/data/reference'
 import { siteUrl as SITE } from '../../app/data/site'
-import { caseStudies as studies } from '../../app/data/work'
+import { caseStudies as studies, evidenceLabel } from '../../app/data/work'
 
 // End-to-end checks against the static build: `pnpm build && pnpm test:e2e`
 // (playwright.config.ts serves .output/public on port 4173). Page lists and
@@ -107,15 +108,16 @@ test('homepage renders the résumé with links to work, the PDF and contact', as
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { level: 1, name: profile.name })).toBeVisible()
   await expect(main.getByText(profile.title, { exact: true })).toBeVisible()
-  for (const heading of ['Summary', 'Skills', 'Experience', 'Selected projects', 'Education']) {
+  for (const heading of ['Summary', 'Skills', 'Experience', 'Selected projects', 'Reference builds', 'Education']) {
     await expect(main.getByRole('heading', { level: 2, name: heading })).toBeVisible()
   }
   for (const slug of ['acelab', 'frameflow', 'rillmark', 'wayline', 'enderase']) {
     await expect(main.locator(`a[href="/work/${slug}"]`)).toHaveCount(1)
   }
-  for (const id of ['about', 'intro', 'contact', 'capabilities', 'skills', 'experience', 'projects']) {
+  for (const id of ['about', 'intro', 'contact', 'capabilities', 'skills', 'experience', 'projects', 'reference-builds']) {
     await expect(main.locator(`[id="${id}"]`)).toHaveCount(1)
   }
+  await expect(main.locator('a[href="/lab"]')).toHaveCount(1)
   await expect(main.getByRole('img', { name: 'Portrait of Bereket Abera' })).toBeVisible()
   await expect(main.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', profile.resumePdf)
   await expect(main.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('href', profile.links.github)
@@ -124,13 +126,86 @@ test('homepage renders the résumé with links to work, the PDF and contact', as
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', SITE)
 })
 
+test.describe('reference builds', () => {
+  test('the home page shows six cards, in order, each labeled and linked', async ({ page }) => {
+    await visit(page, '/')
+    const section = page.getByRole('main').locator('section[aria-labelledby="reference-builds"]')
+    await expect(section.getByRole('heading', { level: 2, name: 'Reference builds' })).toBeVisible()
+    await expect(section.getByText(referenceIntro, { exact: true })).toBeVisible()
+
+    const cards = section.getByRole('article')
+    await expect(cards).toHaveCount(6)
+    await expect(section.getByRole('heading', { level: 3 })).toHaveText(referenceBuilds.map(item => item.title))
+
+    for (const [index, item] of referenceBuilds.entries()) {
+      const card = cards.nth(index)
+      await expect(card.getByRole('heading', { level: 3, name: item.title, exact: true })).toBeVisible()
+      await expect(card.getByText(evidenceLabel.reference, { exact: true })).toBeVisible()
+      await expect(card).toContainText(item.kicker)
+      await expect(card).toContainText(item.stack)
+
+      // Every link on a card is one of its data links, opens in a new tab, and says which build it belongs to.
+      const links = card.getByRole('link')
+      await expect(links).toHaveCount(item.links.length)
+      for (const link of item.links) {
+        // The build's name is in a visually hidden span, which the accessible name sets off with a space.
+        const anchor = card.getByRole('link', { name: new RegExp(`^${link.label}\\s*: ${item.title}\\b`) })
+        await expect(anchor).toHaveAttribute('href', link.href)
+        await expect(anchor).toHaveAttribute('target', '_blank')
+        await expect(anchor).toHaveAttribute('rel', /noopener/)
+      }
+
+      const image = card.getByRole('img')
+      await expect(image).toHaveCount(item.shots.length > 0 ? 1 : 0)
+      await expect(image).toHaveAttribute('alt', item.shots[0]?.alt ?? '')
+      await image.scrollIntoViewIfNeeded()
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: `${item.slug} screenshot loads` }).toBe(true)
+    }
+  })
+
+  test('only the two public repositories get a source link', async ({ page }) => {
+    await visit(page, '/')
+    const section = page.getByRole('main').locator('section[aria-labelledby="reference-builds"]')
+    const sources = await section.getByRole('link', { name: /^Source\s*: / }).evaluateAll(links =>
+      links.map(link => link.getAttribute('href') ?? ''))
+    expect(sources).toEqual([
+      'https://github.com/BereketAbera/readonly-mcp-demo',
+      'https://github.com/BereketAbera/multilingual-pilot-demo',
+    ])
+    for (const title of ['Hallowgrain', 'Extraction review', 'Fleet dispatch board', 'Harrowquay']) {
+      const card = section.getByRole('article').filter({ has: page.getByRole('heading', { level: 3, name: title, exact: true }) })
+      await expect(card).toHaveCount(1)
+      await expect(card.getByRole('link')).toHaveCount(1)
+      await expect(card.getByRole('link', { name: /Source/ })).toHaveCount(0)
+      await expect(card.locator('a[href*="github.com"]')).toHaveCount(0)
+    }
+  })
+
+  test('the résumé names four of them in one short list, without screenshots', async ({ page }) => {
+    await visit(page, '/resume')
+    const section = page.getByRole('main').locator('section[aria-labelledby="reference-builds"]')
+    await expect(section.getByRole('heading', { level: 2, name: 'Reference builds' })).toBeVisible()
+    await expect(section.getByText(referenceIntro, { exact: true })).toBeVisible()
+    // Each name is a link, so its text ends with the hidden "(opens in a new tab)".
+    await expect(section.getByRole('heading', { level: 3 })).toHaveText(resumeReferenceBuilds.map(item => new RegExp(`^${item.title}\\b`)))
+    for (const item of resumeReferenceBuilds) {
+      const live = item.links.find(link => link.kind === 'live')
+      await expect(section.getByRole('link', { name: new RegExp(`^${item.title}`) })).toHaveAttribute('href', live?.href ?? '')
+      await expect(section).toContainText(item.kicker)
+    }
+    await expect(section.getByRole('link')).toHaveCount(resumeReferenceBuilds.length)
+    await expect(section.locator('img')).toHaveCount(0)
+    await expect(section.locator('a[href*="github.com"]')).toHaveCount(0)
+  })
+})
+
 test.describe('navigation', () => {
   test('every in-page link in the header has a target on the home page', async ({ page }) => {
     await visit(page, '/')
     const hrefs = await page.getByRole('banner').locator('a[href*="#"]').evaluateAll(links =>
       links.map(link => link.getAttribute('href') ?? ''))
     const ids = hrefs.map(href => href.slice(href.indexOf('#') + 1))
-    expect(ids).toEqual(expect.arrayContaining(['projects', 'contact']))
+    expect(ids).toEqual(expect.arrayContaining(['projects', 'reference-builds', 'contact']))
     for (const id of ids) {
       await expect(page.locator(`[id="${id}"]`), `#${id}`).toHaveCount(1)
     }
