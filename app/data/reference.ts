@@ -9,7 +9,7 @@ export const referenceBuilds: ReferenceBuild[] = [
   {
     slug: 'hallowgrain',
     title: 'Hallowgrain',
-    kicker: 'A remote MCP server with OAuth 2.1 sign-in that lets an AI assistant search a furniture catalog and manage a designer\'s project. I connected it to an AI assistant as a custom connector and ran real requests there.',
+    kicker: 'A remote MCP server with OAuth 2.1 sign-in that lets an AI assistant search a furniture catalog and manage a designer\'s project. I connected it as a custom connector and ran real requests there.',
     stack: 'TypeScript, Next.js, PostgreSQL, OAuth 2.1',
     evidence: 'reference',
     links: [
