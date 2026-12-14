@@ -1,3 +1,4 @@
+import { hero } from '~/data/home'
 import { profile } from '~/data/profile'
 
 interface PageMeta {
@@ -20,7 +21,8 @@ export function usePageMeta(meta: PageMeta) {
   const image = `${siteUrl}${meta.image ?? '/og/home.png'}`
   // titleTemplate adds the name to <title> only; link previews get it here.
   const fullTitle = meta.title.includes(profile.name) ? meta.title : `${meta.title} · ${profile.name}`
-  const imageAlt = meta.imageAlt ?? `${profile.name}: ${profile.headline}`
+  // The home card shows the hero's headline (scripts/og.mjs).
+  const imageAlt = meta.imageAlt ?? `${profile.name}: ${hero.headline}`
 
   useSeoMeta({
     title: meta.title,
