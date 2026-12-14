@@ -13,7 +13,7 @@ const enderaseImage = {
 
 const cards = selected.map((card) => {
   const item = findWork(card.slug)
-  const shot = item.shots[0]
+  const shot = item.cover ?? item.shots[0]
   const live = item.links.find(link => link.kind === 'live')
   return {
     ...card,

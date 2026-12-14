@@ -85,6 +85,8 @@ export interface Work {
   built: TechNote[]
   links: ExternalLink[]
   shots: Shot[]
+  /** The screenshot the home page and the link-preview card show, when it isn't the first of `shots`. */
+  cover?: Shot
   weight: ProjectWeight
   /** Whether /work/<slug> exists. Case studies are only written where the evidence earns one. */
   caseStudy: boolean

@@ -5,7 +5,9 @@ import { findWork } from '~/data/work'
 import { formatClock } from '~/utils/time'
 
 const rillmark = shotSources(findWork('rillmark').shots[0]!)
-const frameflow = shotSources(findWork('frameflow').shots[0]!)
+const frameflowWork = findWork('frameflow')
+const frameflowShot = frameflowWork.cover ?? frameflowWork.shots[0]!
+const frameflow = shotSources(frameflowShot)
 
 /** The headline with the underlined words split out, so the underline can be drawn. */
 const [before = '', after = ''] = hero.headline.split(hero.underline)
@@ -195,8 +197,8 @@ const spring = { type: 'spring', stiffness: 260, damping: 18 } as const
                 :src="frameflow.src"
                 :srcset="frameflow.srcset"
                 sizes="(width >= 64rem) 32vw, 72vw"
-                width="1340"
-                height="1017"
+                :width="frameflowShot.width"
+                :height="frameflowShot.height"
                 alt=""
                 decoding="async"
                 draggable="false"
@@ -396,15 +398,15 @@ const spring = { type: 'spring', stiffness: 260, damping: 18 } as const
   z-index: 1;
 }
 .piece-frameflow {
-  left: 30%;
-  top: 47%;
-  width: 68%;
+  left: 0;
+  top: 50%;
+  width: 70%;
   z-index: 2;
 }
 .piece-portrait {
-  left: 0;
-  top: 31%;
-  width: 42%;
+  left: 60%;
+  top: 34%;
+  width: 38%;
   z-index: 3;
 }
 .print {
@@ -462,7 +464,7 @@ const spring = { type: 'spring', stiffness: 260, damping: 18 } as const
 .pin {
   position: absolute;
   top: -0.55rem;
-  right: 1.2rem;
+  left: 46%;
   z-index: 2;
   width: 1.2rem;
   height: 1.2rem;
@@ -502,7 +504,7 @@ const spring = { type: 'spring', stiffness: 260, damping: 18 } as const
 }
 .pill-sticker {
   position: absolute;
-  right: 2%;
+  left: 4%;
   bottom: -2%;
   z-index: 5;
   display: inline-flex;

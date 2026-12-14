@@ -74,6 +74,7 @@ export const work: Work[] = [
       { file: 'frameflow/studio', width: 1340, height: 1017, widths: [960, 1340], source: 'local', host: 'Frameflow studio', alt: 'Frameflow studio with an upload card, counters for total, completed and in-progress videos, and a list of five sample records showing queued, processing, failed and completed states.', caption: 'The owner-only studio, rendered locally. The five videos are seeded sample records, and nothing was uploaded or encoded for this capture.' },
       { file: 'frameflow/pipeline', width: 1260, height: 580, widths: [960, 1260], source: 'local', host: 'Video detail', alt: 'Frameflow video detail page for a sample record in the processing state, with a four-stage timeline: upload, queue, transcode and publish.', caption: 'The status page for a sample record marked as processing, with its four-stage timeline. Local preview: no encode was running.' },
     ],
+    cover: { file: 'frameflow/landing', width: 1260, height: 864, widths: [960, 1260], source: 'live', host: 'Landing page', alt: 'Frameflow landing page: the headline MP4 in, HLS out, a line on 360p, 720p and 1080p renditions, and a dark card titled Probe, encode, publish.', caption: 'The public landing page.' },
     weight: 'feature',
     caseStudy: true,
   },

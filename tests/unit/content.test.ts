@@ -178,7 +178,7 @@ describe('project entries', () => {
 })
 
 describe('screenshots', () => {
-  const shots = [...work, ...referenceBuilds].flatMap(item => item.shots.map(shot => ({ ...shot, slug: item.slug })))
+  const shots = [...work, ...referenceBuilds].flatMap(item => [...item.shots, ...('cover' in item && item.cover ? [item.cover] : [])].map(shot => ({ ...shot, slug: item.slug })))
 
   /** Width and height from a WebP file's header (VP8, VP8L and VP8X encodings). */
   function webpSize(file: string): { width: number, height: number } {
