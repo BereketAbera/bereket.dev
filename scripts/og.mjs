@@ -4,7 +4,8 @@
 //   node scripts/og.mjs
 //
 // Writes public/og/home.png, public/og/<slug>.png, public/apple-touch-icon.png and
-// public/favicon.ico. public/favicon.svg is drawn by hand and checked in.
+// public/favicon.ico. The icons are rasters of public/favicon.svg, which is checked in: the
+// header's "BA" badge in reverse, with the letters outlined from Jost Bold.
 //
 // The cards follow the site's collage look: cobalt board, cream type with a tomato offset
 // shadow, a yellow tag, taped prints and a torn cream strip along the bottom.
@@ -23,7 +24,6 @@ const dataUrl = async (path, type) => `data:${type};base64,${(await readFile(fil
 const fonts = {
   jost: await dataUrl('public/fonts/jost-roman.woff2', 'font/woff2'),
   hand: await dataUrl('public/fonts/caveat-notes.woff2', 'font/woff2'),
-  roman: await dataUrl('public/fonts/literata-roman.woff2', 'font/woff2'),
   geez: await dataUrl('public/fonts/noto-serif-ethiopic-signature.woff2', 'font/woff2'),
 }
 
@@ -32,15 +32,12 @@ const c = {
   cobalt: '#2440d8', cream: '#f7f2e8', navy: '#141a3c', navyMuted: '#4a4f6a', onCobaltMuted: '#dce0f6',
   tomato: '#e8553d', tomatoInk: '#c93a22', sun: '#ffd23f', mint: '#3ddc97', tape: 'rgb(239 226 188 / 0.82)',
 }
-// The favicon keeps its own palette: the paper-and-ink mark drawn in public/favicon.svg.
-const iconColors = { paper: '#f5f3ee', ink: '#1a1a18', signal: '#b23a1b' }
 
 const escape = text => String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
 
 const fontFaces = `
   @font-face { font-family: Jost; src: url("${fonts.jost}") format("woff2"); font-weight: 100 900; }
   @font-face { font-family: "Caveat Notes"; src: url("${fonts.hand}") format("woff2"); font-weight: 600; }
-  @font-face { font-family: Literata; src: url("${fonts.roman}") format("woff2"); font-weight: 300 700; }
   @font-face { font-family: Signature; src: url("${fonts.geez}") format("woff2"); font-weight: 500; }
 `
 
@@ -121,17 +118,19 @@ function caseCard({ tag, headline, image, stamp }) {
   </body></html>`
 }
 
-/** The favicon design at any size: a serif B on paper with a red fill-handle square. */
-function icon(size) {
+/**
+ * The icon at any size, drawn from public/favicon.svg. `fullBleed` swaps the disc for a square
+ * filling the whole image, for the Apple touch icon: iOS rounds its corners itself.
+ */
+const faviconSvg = await readFile(file('public/favicon.svg'), 'utf8')
+function icon(size, { fullBleed = false } = {}) {
+  const svg = fullBleed ? faviconSvg.replace(/<circle [^>]*\/>/, '<rect width="32" height="32" fill="#2440d8"/>') : faviconSvg
+  if (fullBleed && svg === faviconSvg) throw new Error('public/favicon.svg has no <circle> to swap for the touch icon')
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-  ${fontFaces}
   * { margin: 0; }
-  html, body { width: ${size}px; height: ${size}px; background: ${iconColors.paper}; overflow: hidden; }
-  body { position: relative; }
-  .b { position: absolute; inset: 0; display: grid; place-items: center; font-family: Literata, serif; font-weight: 620; color: ${iconColors.ink};
-       font-size: ${Math.round(size * 0.8)}px; line-height: 1; padding: 0 ${Math.round(size * 0.12)}px ${Math.round(size * 0.04)}px 0; }
-  .h { position: absolute; right: ${Math.round(size * 0.1)}px; bottom: ${Math.round(size * 0.1)}px; width: ${Math.round(size * 0.2)}px; height: ${Math.round(size * 0.2)}px; background: ${iconColors.signal}; }
-  </style></head><body><div class="b">B</div><div class="h"></div></body></html>`
+  html, body { width: ${size}px; height: ${size}px; background: transparent; overflow: hidden; }
+  img { display: block; width: ${size}px; height: ${size}px; }
+  </style></head><body><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}" alt=""></body></html>`
 }
 
 /** Wraps PNG bytes in a single-image ICO container (PNG-compressed entries are valid ICO). */
@@ -216,15 +215,14 @@ try {
   }
 
   const iconPage = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: 1 })
-  await iconPage.setContent(icon(180), { waitUntil: 'load' })
-  await fontsLoaded(iconPage)
+  await iconPage.setContent(icon(180, { fullBleed: true }), { waitUntil: 'load' })
   await iconPage.screenshot({ path: file('public/apple-touch-icon.png') })
   console.log('public/apple-touch-icon.png')
 
   await iconPage.setViewportSize({ width: 32, height: 32 })
   await iconPage.setContent(icon(32), { waitUntil: 'load' })
-  await fontsLoaded(iconPage)
-  const png32 = await iconPage.screenshot()
+  // Transparent outside the disc.
+  const png32 = await iconPage.screenshot({ omitBackground: true })
   await writeFile(file('public/favicon.ico'), ico(png32, 32))
   console.log('public/favicon.ico')
 }
