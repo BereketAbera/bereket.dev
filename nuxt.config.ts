@@ -4,7 +4,7 @@ import { siteUrl } from './app/data/site'
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
-  modules: ['@nuxt/eslint'],
+  modules: ['@nuxt/eslint', 'motion-v/nuxt'],
   css: ['~/assets/css/main.css'],
   devtools: { enabled: false },
   typescript: { strict: true },

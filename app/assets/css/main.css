@@ -1,7 +1,29 @@
 @import "tailwindcss";
 
-/* Self-hosted fonts. Literata is variable on weight and optical size, so
-   display sizes get tighter, finer letterforms without a second family. */
+/* Self-hosted fonts. Jost (geometric, variable 100-900) sets the interface and
+   display type; Literata stays for long-form reading and the printed résumé;
+   Caveat is subset to Latin for the two handwritten notes on the home page. */
+@font-face {
+  font-family: "Jost";
+  src: url("/fonts/jost-roman.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Jost";
+  src: url("/fonts/jost-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat Notes";
+  src: url("/fonts/caveat-notes.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: "Literata";
   src: url("/fonts/literata-roman.woff2") format("woff2");
@@ -32,26 +54,42 @@
   unicode-range: U+1200-137F;
 }
 
-/* Tokens. Contrast ratios (WCAG 2.x) are checked in tests/unit/contrast.test.ts. */
+/* Tokens. Contrast ratios (WCAG 2.x) are checked in tests/unit/contrast.test.ts.
+   paper/ink follow the colour scheme. The cobalt surfaces (header, home page, footer)
+   and the cream cards on them stay the same in both schemes. */
 :root {
   color-scheme: light dark;
-  --paper: #f5f3ee;
-  --paper-2: #ece8df;
-  --ink: #1a1a18;
-  --muted: #5f5b53;
-  --hair: #d6d0c4;
-  --signal: #b23a1b;
+  --paper: #f7f2e8;
+  --paper-2: #eee7d8;
+  --ink: #141a3c;
+  --muted: #4a4f6a;
+  --hair: #d8d0bf;
+  --signal: #2440d8;
   --signal-soft: color-mix(in srgb, var(--signal) 14%, transparent);
+
+  --cobalt: #2440d8;
+  --cobalt-deep: #1b2fa8;
+  --cream: #f7f2e8;
+  --cream-2: #efe8da;
+  --navy: #141a3c;
+  --navy-muted: #4a4f6a;
+  --on-cobalt-muted: #dce0f6;
+  --tomato: #e8553d;
+  --tomato-ink: #c93a22;
+  --sun: #ffd23f;
+  --mint: #3ddc97;
+  --mint-ink: #0f6b47;
+  --tape: rgb(239 226 188 / 0.82);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #151412;
-    --paper-2: #1f1d1a;
-    --ink: #ece8df;
-    --muted: #a59f93;
-    --hair: #3a3630;
-    --signal: #ec7b5a;
+    --paper: #0d1230;
+    --paper-2: #151b40;
+    --ink: #f2ecdf;
+    --muted: #a7aecf;
+    --hair: #2b3263;
+    --signal: #9db0ff;
   }
 }
 
@@ -62,7 +100,22 @@
   --color-muted: var(--muted);
   --color-hair: var(--hair);
   --color-signal: var(--signal);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
+  --color-cream: var(--cream);
+  --color-cream-2: var(--cream-2);
+  --color-navy: var(--navy);
+  --color-navy-muted: var(--navy-muted);
+  --color-on-cobalt-muted: var(--on-cobalt-muted);
+  --color-tomato: var(--tomato);
+  --color-tomato-ink: var(--tomato-ink);
+  --color-sun: var(--sun);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
 
+  --font-sans: "Jost", ui-sans-serif, "Avenir Next", "Futura", system-ui, sans-serif;
+  --font-display: "Jost", "Futura", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat Notes", "Bradley Hand", "Segoe Print", cursive;
   --font-serif: "Literata", ui-serif, Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-ethiopic: "Signature Ethiopic", "Noto Serif Ethiopic", "Abyssinica SIL", Nyala, serif;
@@ -76,7 +129,7 @@
   html {
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-optical-sizing: auto;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -175,8 +228,13 @@
   /* Long-form case-study text: ~65 characters per line at 18px. Figures and
      decision tables may run wider than the text measure. */
   .prose {
+    font-family: var(--font-serif);
     font-size: 1.125rem;
     line-height: 1.65;
+  }
+  .prose h2,
+  .prose h3 {
+    font-family: var(--font-display);
   }
   .prose > :where(p, ul, ol, h2, h3, h4, blockquote, pre) {
     max-width: 38rem;
@@ -187,7 +245,7 @@
   .prose h2 {
     font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.875rem);
     line-height: 1.2;
-    font-weight: 560;
+    font-weight: 650;
     letter-spacing: -0.012em;
     margin-top: 2.6em;
   }
@@ -247,6 +305,61 @@
     border-left: 2px solid var(--signal);
     padding-left: 1.1em;
     font-style: italic;
+  }
+
+  /* The cobalt ground of the header, home page and footer. Links and focus rings
+     switch to colours that read on it. */
+  .on-cobalt {
+    background: var(--cobalt);
+    color: var(--cream);
+  }
+  .on-cobalt a {
+    text-decoration-color: currentColor;
+  }
+  .on-cobalt :focus-visible {
+    outline-color: var(--sun);
+  }
+  /* Cream cards placed on cobalt keep navy text and cobalt rings in both schemes. */
+  .card-cream {
+    background: var(--cream);
+    color: var(--navy);
+  }
+  .card-cream a {
+    text-decoration-color: var(--cobalt);
+  }
+  .card-cream :focus-visible {
+    outline-color: var(--cobalt);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.02;
+  }
+
+  /* A strip of masking tape. Decorative; set its position and angle where it is used. */
+  .tape {
+    position: absolute;
+    width: 5.5rem;
+    height: 1.6rem;
+    background: var(--tape);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    pointer-events: none;
+  }
+
+  /* Round, slightly rotated sticker with a dashed inner ring. */
+  .sticker {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.05;
+    text-align: center;
+    box-shadow: 0 6px 14px rgb(8 16 80 / 0.28);
+    outline: 2px dashed rgb(255 255 255 / 0.75);
+    outline-offset: -6px;
   }
 
   .visually-hidden {
