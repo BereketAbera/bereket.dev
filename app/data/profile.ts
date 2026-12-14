@@ -17,7 +17,7 @@ export const profile = {
   location: 'Addis Ababa, Ethiopia',
   timeZone: 'Africa/Addis_Ababa',
   utcOffset: 'UTC+3',
-  availability: 'Open to senior roles and contract work',
+  availability: 'Open to contracts and senior roles',
   lookingFor: 'Remote senior frontend, backend and full-stack roles, including contracts.',
   links: {
     github: 'https://github.com/BereketAbera',

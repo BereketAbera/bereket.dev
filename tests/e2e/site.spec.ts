@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { contactModes, referenceHomeIntro, selected } from '../../app/data/home'
 import { profile } from '../../app/data/profile'
-import { referenceBuilds, referenceIntro, resumeReferenceBuilds } from '../../app/data/reference'
+import { referenceBuilds, referenceIntro, referenceTopics, resumeReferenceBuilds } from '../../app/data/reference'
 import { siteUrl as SITE } from '../../app/data/site'
-import { caseStudies as studies, evidenceLabel } from '../../app/data/work'
+import { findWork, caseStudies as studies } from '../../app/data/work'
 
 // End-to-end checks against the static build: `pnpm build && pnpm test:e2e`
 // (playwright.config.ts serves .output/public on port 4173). Page lists and
@@ -67,9 +68,10 @@ test.describe('home page', () => {
   test('has one h1 with the name, a title, a description and a canonical URL', async ({ page }) => {
     await visit(page, '/')
     await expect(page.locator('h1')).toHaveCount(1)
-    await expect(page.locator('h1')).toHaveText(profile.name)
+    // The letters are separate spans for the hover effect; the heading's name is the whole name.
+    await expect(page.locator('h1')).toHaveAccessibleName(profile.name)
     await expect.poll(() => page.title()).toContain(profile.name)
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Résumé of Bereket Abera, Senior Software Engineer[.]/)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Bereket Abera, senior full-stack engineer/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`^${SITE}/?$`))
   })
 
@@ -103,46 +105,62 @@ test.describe('home page', () => {
   })
 })
 
-test('homepage renders the résumé with links to work, the PDF and contact', async ({ page }) => {
+test('the home page leads with the pitch, then proof, work, reference builds, services, experience and contact', async ({ page }) => {
   await visit(page, '/')
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { level: 1, name: profile.name })).toBeVisible()
-  await expect(main.getByText(profile.title, { exact: true })).toBeVisible()
-  for (const heading of ['Summary', 'Skills', 'Experience', 'Selected projects', 'Reference builds', 'Education']) {
+  await expect(main.getByText('I build the whole product: interface, API, AI features and deployment.')).toBeVisible()
+  for (const heading of ['Selected work', 'Reference builds', 'Ways to work with me', 'Experience', 'About', 'Have a project or a role in mind?']) {
     await expect(main.getByRole('heading', { level: 2, name: heading })).toBeVisible()
   }
+  // Selected work in order, with SnakeBrawl last.
+  await expect(main.locator('#work h3')).toHaveText(selected.map(item => new RegExp(`^${findWork(item.slug).title}`)))
+  expect(selected.at(-1)?.slug).toBe('snakebrawl')
   for (const slug of ['acelab', 'frameflow', 'rillmark', 'wayline', 'enderase']) {
-    await expect(main.locator(`a[href="/work/${slug}"]`)).toHaveCount(1)
+    await expect(main.locator(`a[href="/work/${slug}"]`).first()).toBeAttached()
   }
-  for (const id of ['about', 'intro', 'contact', 'capabilities', 'skills', 'experience', 'projects', 'reference-builds']) {
+  for (const id of ['intro', 'work', 'reference-builds', 'services', 'experience', 'about', 'contact']) {
     await expect(main.locator(`[id="${id}"]`)).toHaveCount(1)
   }
   await expect(main.locator('a[href="/lab"]')).toHaveCount(1)
+  await expect(main.locator('a[href="/resume"]').first()).toBeAttached()
   await expect(main.getByRole('img', { name: 'Portrait of Bereket Abera' })).toBeVisible()
-  await expect(main.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', profile.resumePdf)
+  await expect(main.getByRole('link', { name: 'Résumé as a PDF' })).toHaveAttribute('href', profile.resumePdf)
   await expect(main.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('href', profile.links.github)
   await expect(main.getByRole('link', { name: /^LinkedIn/ })).toHaveAttribute('href', profile.links.linkedin ?? '')
   await expect(main.getByRole('link', { name: profile.email })).toHaveAttribute('href', /^mailto:/)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', SITE)
 })
 
+test('the contact switch changes the message and the email subject', async ({ page }) => {
+  await visit(page, '/')
+  await hydrated(page)
+  const contact = page.locator('#contact')
+  const [project, role] = contactModes
+  await expect(contact.getByRole('button', { name: project!.label })).toHaveAttribute('aria-pressed', 'true')
+  await expect(contact.getByRole('link', { name: project!.cta, exact: true })).toHaveAttribute('href', new RegExp(`subject=${encodeURIComponent(project!.subject)}`))
+  await contact.getByRole('button', { name: role!.label }).click()
+  await expect(contact.getByRole('button', { name: role!.label })).toHaveAttribute('aria-pressed', 'true')
+  await expect(contact).toContainText(role!.text)
+  await expect(contact.getByRole('link', { name: role!.cta, exact: true })).toHaveAttribute('href', new RegExp(`subject=${encodeURIComponent(role!.subject)}`))
+})
+
 test.describe('reference builds', () => {
-  test('the home page shows six cards, in order, each labeled and linked', async ({ page }) => {
+  test('the home page shows every one as a print, in order, each linked', async ({ page }) => {
     await visit(page, '/')
-    const section = page.getByRole('main').locator('section[aria-labelledby="reference-builds"]')
+    const section = page.getByRole('main').locator('section#reference-builds')
     await expect(section.getByRole('heading', { level: 2, name: 'Reference builds' })).toBeVisible()
-    await expect(section.getByText(referenceIntro, { exact: true })).toBeVisible()
+    await expect(section.getByText(referenceHomeIntro, { exact: true })).toBeVisible()
 
     const cards = section.getByRole('article')
-    await expect(cards).toHaveCount(6)
-    await expect(section.getByRole('heading', { level: 3 })).toHaveText(referenceBuilds.map(item => item.title))
+    await expect(cards).toHaveCount(referenceBuilds.length)
+    await expect(cards.getByRole('heading', { level: 3 })).toHaveText(referenceBuilds.map(item => item.title))
 
     for (const [index, item] of referenceBuilds.entries()) {
       const card = cards.nth(index)
       await expect(card.getByRole('heading', { level: 3, name: item.title, exact: true })).toBeVisible()
-      await expect(card.getByText(evidenceLabel.reference, { exact: true })).toBeVisible()
-      await expect(card).toContainText(item.kicker)
-      await expect(card).toContainText(item.stack)
+      await expect(card).toContainText(item.short)
+      await expect(card).toContainText(item.stack.split(', ')[0] ?? '')
 
       // Every link on a card is one of its data links, opens in a new tab, and says which build it belongs to.
       const links = card.getByRole('link')
@@ -163,16 +181,29 @@ test.describe('reference builds', () => {
     }
   })
 
+  test('the topic filter shows only that topic, and All brings every one back', async ({ page }) => {
+    await visit(page, '/')
+    await hydrated(page)
+    const section = page.locator('section#reference-builds')
+    for (const topic of referenceTopics) {
+      await section.getByRole('button', { name: new RegExp(`^${topic.label}`) }).click()
+      await expect(section.getByRole('button', { name: new RegExp(`^${topic.label}`) })).toHaveAttribute('aria-pressed', 'true')
+      await expect(section.getByRole('article').getByRole('heading', { level: 3 })).toHaveText(referenceBuilds.filter(item => item.topic === topic.id).map(item => item.title))
+    }
+    await section.getByRole('button', { name: /^All/ }).click()
+    await expect(section.getByRole('article')).toHaveCount(referenceBuilds.length)
+  })
+
   test('only the two public repositories get a source link', async ({ page }) => {
     await visit(page, '/')
-    const section = page.getByRole('main').locator('section[aria-labelledby="reference-builds"]')
+    const section = page.getByRole('main').locator('section#reference-builds')
     const sources = await section.getByRole('link', { name: /^Source\s*: / }).evaluateAll(links =>
       links.map(link => link.getAttribute('href') ?? ''))
     expect(sources).toEqual([
       'https://github.com/BereketAbera/readonly-mcp-demo',
       'https://github.com/BereketAbera/multilingual-pilot-demo',
     ])
-    for (const title of ['Hallowgrain', 'Extraction review', 'Fleet dispatch board', 'Harrowquay']) {
+    for (const title of ['Dusklane', 'Hiring Desk', 'Hallowgrain', 'Extraction review', 'Fleet dispatch board', 'Harrowquay']) {
       const card = section.getByRole('article').filter({ has: page.getByRole('heading', { level: 3, name: title, exact: true }) })
       await expect(card).toHaveCount(1)
       await expect(card.getByRole('link')).toHaveCount(1)
@@ -205,7 +236,7 @@ test.describe('navigation', () => {
     const hrefs = await page.getByRole('banner').locator('a[href*="#"]').evaluateAll(links =>
       links.map(link => link.getAttribute('href') ?? ''))
     const ids = hrefs.map(href => href.slice(href.indexOf('#') + 1))
-    expect(ids).toEqual(expect.arrayContaining(['projects', 'reference-builds', 'contact']))
+    expect(ids).toEqual(expect.arrayContaining(['work', 'services', 'experience']))
     for (const id of ids) {
       await expect(page.locator(`[id="${id}"]`), `#${id}`).toHaveCount(1)
     }
@@ -298,7 +329,7 @@ test.describe('résumé', () => {
     await visit(page, '/resume')
     await expect(page.locator('h1')).toHaveCount(1)
     await expect(page.locator('h1')).toBeVisible()
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', SITE)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}/resume`)
     await expect(page.locator(`a[href="${profile.resumePdf}"]:visible`).first()).toBeVisible()
     await hydrated(page)
     expect(errors, 'console errors').toEqual([])
@@ -437,8 +468,7 @@ test.describe('links and files', () => {
     const locs = Array.from((await response.text()).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g), match => match[1] ?? '')
     expect(locs.filter(loc => loc !== SITE && !loc.startsWith(`${SITE}/`)), `URLs outside ${SITE}`).toEqual([])
     const paths = locs.map(loc => normalize(new URL(loc).pathname))
-    expect(paths).toEqual(expect.arrayContaining(pages.filter(path => path !== '/resume')))
-    expect(paths).not.toContain('/resume')
+    expect(paths).toEqual(expect.arrayContaining(pages))
     for (const path of paths) {
       expect((await request.get(path)).status(), `${path} is in the sitemap but not in the build`).toBe(200)
     }

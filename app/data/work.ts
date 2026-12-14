@@ -186,6 +186,35 @@ export const work: Work[] = [
     weight: 'listed',
     caseStudy: true,
   },
+  {
+    slug: 'snakebrawl',
+    title: 'SnakeBrawl',
+    kicker: 'A real-time multiplayer browser game',
+    headline: 'SnakeBrawl: a real-time multiplayer browser game',
+    metaTitle: 'SnakeBrawl: a multiplayer browser game',
+    metaDescription: 'A real-time multiplayer browser game with an authoritative Colyseus server, a PixiJS client and a Cloudflare Worker in front, running on my own Kubernetes server.',
+    summary: 'A real-time multiplayer browser game. A Colyseus server owns movement, collisions and bots at about 25 ticks a second; Next.js runs the lobby, and PixiJS draws the creatures I modelled in Blender.',
+    myPart: 'I built the game, its server and its deployment, and I run it on my own Kubernetes server behind a Cloudflare Worker.',
+    demonstrates: 'Load-tested with 100 players at once across four arenas before launch.',
+    evidence: 'project',
+    status: 'Live',
+    period: 'Nov 2026',
+    years: '2026',
+    built: [
+      { tech: 'Colyseus', enabled: 'Keeps the server in charge of movement, collisions and bots, so every player sees the same match.' },
+      { tech: 'PixiJS and Next.js', enabled: 'Draw the arena in the browser and run the lobby, skins and party links.' },
+      { tech: 'Cloudflare Workers and K3s', enabled: 'Route players to an arena at the edge, with the game servers on my own Kubernetes server.' },
+    ],
+    links: [
+      { label: 'Play it', href: 'https://snakebrawl.io', kind: 'live' },
+    ],
+    shots: [
+      { file: 'snakebrawl/lobby', width: 1440, height: 900, widths: [960, 1440], source: 'live', host: 'snakebrawl.io', alt: 'The SnakeBrawl lobby: a red horned snake beside a guest-match panel with a nickname field, four skin colours and a Play now button.', caption: 'The lobby, where a guest picks a nickname and a skin before joining an arena.' },
+    ],
+    weight: 'compact',
+    caseStudy: false,
+    resume: false,
+  },
 ]
 
 export const projectsIntro = 'Personal projects I built and run. Each entry says what is mine and what came from elsewhere.'
@@ -213,8 +242,8 @@ export const evidenceLabel: Record<EvidenceKind, string> = {
 /** The home-page section a kind of work is listed in: where a breadcrumb leads back to. */
 export const evidenceSection: Record<EvidenceKind, { label: string, to: string }> = {
   employer: { label: 'Experience', to: '/#experience' },
-  project: { label: 'Projects', to: '/#projects' },
-  product: { label: 'Projects', to: '/#projects' },
+  project: { label: 'Selected work', to: '/#work' },
+  product: { label: 'Selected work', to: '/#work' },
   reference: { label: 'Reference builds', to: '/#reference-builds' },
 }
 

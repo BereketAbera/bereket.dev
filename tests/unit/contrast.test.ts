@@ -42,3 +42,21 @@ describe.each([
     expect(contrast(t.hair!, t.paper!)).toBeLessThan(3)
   })
 })
+
+// The cobalt surfaces and the cream cards on them keep the same colours in both schemes.
+describe('collage colours', () => {
+  const t = light
+  it.each([
+    ['cream text on cobalt', 'cream', 'cobalt', 4.5],
+    ['muted text on cobalt', 'on-cobalt-muted', 'cobalt', 4.5],
+    ['navy text on cream', 'navy', 'cream', 7],
+    ['muted navy on cream', 'navy-muted', 'cream', 4.5],
+    ['muted navy on the second cream', 'navy-muted', 'cream-2', 4.5],
+    ['cobalt links on cream', 'cobalt', 'cream', 4.5],
+    ['navy on yellow', 'navy', 'sun', 7],
+    ['cream on the deep red sticker', 'cream', 'tomato-ink', 4.5],
+    ['dark green chip text on its tint', 'mint-ink', 'cream', 4.5],
+  ])('%s', (_, fg, bg, min) => {
+    expect(contrast(t[fg as string]!, t[bg as string]!)).toBeGreaterThanOrEqual(min as number)
+  })
+})

@@ -6,7 +6,7 @@ import { capabilities } from '../../app/data/capabilities'
 import { experience } from '../../app/data/experience'
 import { lab } from '../../app/data/lab'
 import { facts, mailto, profile } from '../../app/data/profile'
-import { referenceBuilds, referenceIntro, resumeReferenceBuilds } from '../../app/data/reference'
+import { referenceBuilds, referenceIntro, referenceTopics, resumeReferenceBuilds } from '../../app/data/reference'
 import { evidenceLabel, evidenceSection, privateCodeNote, projects, work } from '../../app/data/work'
 
 // The wiring between what the site claims and the evidence behind it. These
@@ -142,7 +142,7 @@ describe('capability evidence', () => {
   })
 
   it('points `href` at an https URL or at a page (and section) of this site', () => {
-    /** "/resume#skills": the page file exists and has that id; "#projects": a section of the home page. */
+    /** "/resume#skills": the page file exists and has that id; "#work": a section of the home page. */
     const resolves = (href: string) => {
       if (!href.startsWith('/') && !href.startsWith('#')) return isHttps(href)
       const [path = '', id] = href.split('#')
@@ -225,8 +225,8 @@ describe('reference builds', () => {
   const publicRepos = ['readonly-mcp-server', 'tallyfield']
   const text = (item: (typeof referenceBuilds)[number]) => [item.title, item.kicker, item.stack, ...item.shots.flatMap(shot => [shot.alt, shot.caption, shot.host])]
 
-  it('lists the six in home-page order', () => {
-    expect(referenceBuilds.map(item => item.title)).toEqual(['Hallowgrain', 'Extraction review', 'Fleet dispatch board', 'Harrowquay', 'Read-only MCP server', 'Tallyfield'])
+  it('lists the eight in home-page order, newest first', () => {
+    expect(referenceBuilds.map(item => item.title)).toEqual(['Dusklane', 'Hiring Desk', 'Hallowgrain', 'Extraction review', 'Fleet dispatch board', 'Harrowquay', 'Read-only MCP server', 'Tallyfield'])
     expect(referenceBuilds.filter(item => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)).map(item => item.slug)).toEqual([])
   })
 
@@ -238,6 +238,14 @@ describe('reference builds', () => {
 
   it('says what each one is and what it is built with', () => {
     expect(referenceBuilds.filter(item => item.kicker.trim().length < 40 || !item.stack.trim()).map(item => item.slug)).toEqual([])
+    // The home page's print caption is one short line.
+    expect(referenceBuilds.filter(item => !item.short.trim() || item.short.length > 75).map(item => item.slug)).toEqual([])
+  })
+
+  it('files every one under a topic the home page can filter by', () => {
+    const topics = new Set(referenceTopics.map(topic => topic.id))
+    expect(referenceBuilds.filter(item => !topics.has(item.topic)).map(item => item.slug)).toEqual([])
+    expect([...topics].filter(id => !referenceBuilds.some(item => item.topic === id))).toEqual([])
   })
 
   it('gives every one a live link, and a source link only where the repository is public', () => {
@@ -266,8 +274,8 @@ describe('reference builds', () => {
     expect(work.flatMap(item => item.shots.filter(shot => shot.source === 'reference').map(shot => shot.file))).toEqual([])
   })
 
-  it('gives the first four more room, and names those four on the résumé', () => {
-    expect(referenceBuilds.map(item => item.weight)).toEqual(['feature', 'feature', 'feature', 'feature', 'compact', 'compact'])
+  it('gives the first six more room, and names four of them on the résumé', () => {
+    expect(referenceBuilds.map(item => item.weight)).toEqual(['feature', 'feature', 'feature', 'feature', 'feature', 'feature', 'compact', 'compact'])
     expect(resumeReferenceBuilds.map(item => item.title)).toEqual(['Hallowgrain', 'Extraction review', 'Fleet dispatch board', 'Harrowquay'])
   })
 
@@ -281,7 +289,9 @@ describe('reference builds', () => {
   it('handles the kind everywhere a page switches on it', () => {
     for (const map of [evidenceLabel, evidenceSection, privateCodeNote]) expect(Object.keys(map).sort()).toEqual(['employer', 'product', 'project', 'reference'])
     // The breadcrumb target is a real section of the home page.
-    expect(read('app/components/ResumeDocument.vue')).toMatch(/\sid="reference-builds"/)
+    expect(read('app/components/home/HomeReference.vue')).toMatch(/\sid="reference-builds"/)
+    expect(read('app/components/home/HomeWork.vue')).toMatch(/\sid="work"/)
+    expect(read('app/components/home/HomeExperience.vue')).toMatch(/\sid="experience"/)
     expect(evidenceSection.reference.to).toBe('/#reference-builds')
   })
 })

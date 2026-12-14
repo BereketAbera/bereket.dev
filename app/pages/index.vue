@@ -1,9 +1,10 @@
 <script setup lang="ts">
+// The root clips sideways: tape and stickers overhang their cards on purpose, and must not make the page scroll.
 import { profile } from '~/data/profile'
 
 usePageMeta({
   title: `${profile.name}, ${profile.title}`,
-  description: 'Résumé of Bereket Abera, Senior Software Engineer. Experience across Vue and Nuxt, .NET and Node.js APIs, SQL, and production delivery.',
+  description: 'Bereket Abera, senior full-stack engineer, remote from Addis Ababa (UTC+3). I build the whole product: interface, API, AI features and deployment.',
   type: 'profile',
 })
 useHead({
@@ -12,5 +13,13 @@ useHead({
 </script>
 
 <template>
-  <ResumeDocument landing />
+  <div class="home on-cobalt overflow-x-clip">
+    <HomeHero />
+    <HomeProof />
+    <HomeWork />
+    <HomeReference />
+    <HomeServices />
+    <HomeExperience />
+    <HomeContact />
+  </div>
 </template>

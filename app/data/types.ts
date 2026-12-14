@@ -88,7 +88,12 @@ export interface Work {
   weight: ProjectWeight
   /** Whether /work/<slug> exists. Case studies are only written where the evidence earns one. */
   caseStudy: boolean
+  /** Whether the résumé lists it. Defaults to true. */
+  resume?: boolean
 }
+
+/** What a reference build is about, for the home page's filter. */
+export type ReferenceTopic = 'ai' | 'media' | 'quality'
 
 /**
  * A reference build: my own working project on fictional data, with its tests. Kept apart
@@ -100,6 +105,8 @@ export interface ReferenceBuild {
   title: string
   /** The one-line version: what it is, in a sentence or two. */
   kicker: string
+  /** A caption for the home page's print: one short line, about 75 characters at most. */
+  short: string
   /** Main technologies, as one comma-separated line. */
   stack: string
   evidence: 'reference'
@@ -108,6 +115,8 @@ export interface ReferenceBuild {
   shots: Shot[]
   /** 'feature' cards get more room than 'compact' ones. */
   weight: Extract<ProjectWeight, 'feature' | 'compact'>
+  /** Which filter on the home page shows it. */
+  topic: ReferenceTopic
   /** Whether the résumé names it. */
   resume: boolean
 }
