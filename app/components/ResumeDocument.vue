@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import { education, experience } from '~/data/experience'
 import { facts, mailto, profile } from '~/data/profile'
-import { referenceBuilds, referenceIntro, resumeReferenceBuilds } from '~/data/reference'
+import { referenceIntro, resumeReferenceBuilds } from '~/data/reference'
 import { resume } from '~/data/resume'
 import type { Role } from '~/data/types'
 import { caseStudies, projects as personalProjects } from '~/data/work'
-
-const props = defineProps<{ landing?: boolean }>()
-
-const identityId = computed(() => props.landing ? 'intro' : 'resume-name')
 
 const { siteUrl } = useRuntimeConfig().public
 
@@ -38,8 +34,7 @@ const skills = [
 // Links stay relative so the page works on any host (preview deploys included);
 // scripts/resume-pdf.mjs makes them absolute for the PDF.
 const hasPage = new Set(caseStudies.map(item => item.slug))
-const products = caseStudies.filter(item => item.evidence === 'product')
-const projects = computed(() => (props.landing ? [...personalProjects, ...products] : personalProjects).map(item => ({
+const projects = personalProjects.filter(item => item.resume !== false).map(item => ({
   slug: item.slug,
   title: item.title,
   path: hasPage.has(item.slug) ? `/work/${item.slug}` : undefined,
@@ -47,9 +42,9 @@ const projects = computed(() => (props.landing ? [...personalProjects, ...produc
   years: item.years,
   note: item.kicker,
   part: item.myPart,
-})))
+}))
 
-// The home page shows every reference build as a card; the résumé names a few in one short list.
+// The résumé names a few reference builds in one short list.
 const references = resumeReferenceBuilds.map(item => ({
   slug: item.slug,
   title: item.title,
@@ -61,10 +56,17 @@ const references = resumeReferenceBuilds.map(item => ({
 
 <template>
   <article
-    :id="landing ? 'about' : undefined"
-    class="resume wrap pt-8 lg:pt-12"
-    :aria-labelledby="identityId"
+    class="resume card-cream"
+    aria-labelledby="resume-name"
   >
+    <span
+      class="no-print tape tape-left"
+      aria-hidden="true"
+    />
+    <span
+      class="no-print tape tape-right"
+      aria-hidden="true"
+    />
     <header class="sheet">
       <div class="rail">
         <p class="label kicker">
@@ -77,19 +79,8 @@ const references = resumeReferenceBuilds.map(item => ({
         >Download PDF</a>
       </div>
       <div class="main">
-        <img
-          v-if="landing"
-          src="/img/profile-480.webp"
-          srcset="/img/profile-480.webp 480w, /img/profile-720.webp 720w"
-          sizes="(min-width: 1024px) 7rem, 4rem"
-          width="480"
-          height="480"
-          alt="Portrait of Bereket Abera"
-          decoding="async"
-          class="no-print portrait"
-        >
         <h1
-          :id="identityId"
+          id="resume-name"
           class="name"
         >
           {{ profile.name }}
@@ -100,19 +91,16 @@ const references = resumeReferenceBuilds.map(item => ({
         <p class="label where">
           {{ where }}
         </p>
-        <ul
-          :id="landing ? 'contact' : undefined"
-          class="contact"
-        >
+        <ul class="contact">
           <li><a :href="mailto">{{ profile.email }}</a></li>
-          <li v-if="!landing">
+          <li>
             <NuxtLink to="/">{{ bare(siteUrl) }}</NuxtLink>
           </li>
           <li>
-            <ExtLink :href="profile.links.github">{{ landing ? 'GitHub' : bare(profile.links.github) }}</ExtLink>
+            <ExtLink :href="profile.links.github">{{ bare(profile.links.github) }}</ExtLink>
           </li>
           <li v-if="profile.links.linkedin">
-            <ExtLink :href="profile.links.linkedin">{{ landing ? 'LinkedIn' : bare(profile.links.linkedin) }}</ExtLink>
+            <ExtLink :href="profile.links.linkedin">{{ bare(profile.links.linkedin) }}</ExtLink>
           </li>
         </ul>
       </div>
@@ -140,7 +128,6 @@ const references = resumeReferenceBuilds.map(item => ({
     </section>
 
     <section
-      :id="landing ? 'capabilities' : undefined"
       class="part sheet"
       aria-labelledby="skills"
     >
@@ -205,12 +192,6 @@ const references = resumeReferenceBuilds.map(item => ({
               {{ item }}
             </li>
           </ul>
-          <p
-            v-if="landing && role.org === 'Acelab'"
-            class="no-print case-study-link"
-          >
-            <NuxtLink to="/work/acelab">Read the Acelab case study</NuxtLink>
-          </p>
         </li>
       </ol>
     </section>
@@ -270,30 +251,7 @@ const references = resumeReferenceBuilds.map(item => ({
       >
         Reference builds
       </h2>
-      <div
-        v-if="landing"
-        class="main wide"
-      >
-        <p class="lede">
-          {{ referenceIntro }}
-        </p>
-        <ul class="builds">
-          <li
-            v-for="item in referenceBuilds"
-            :key="item.slug"
-            :class="{ row: item.weight === 'compact' }"
-          >
-            <ReferenceBuildCard :item="item" />
-          </li>
-        </ul>
-        <p class="no-print case-study-link lab-link">
-          <NuxtLink to="/lab">Browse experiments and earlier work</NuxtLink>
-        </p>
-      </div>
-      <div
-        v-else
-        class="main"
-      >
+      <div class="main">
         <p class="reference-intro">
           {{ referenceIntro }}
         </p>
@@ -355,12 +313,35 @@ const references = resumeReferenceBuilds.map(item => ({
 </template>
 
 <style scoped>
-/* ---------- Screen ---------- */
+/* ---------- Screen: a sheet of cream paper taped to the cobalt desk ---------- */
 
-.entry-note {
-  margin-top: 0.45rem;
-  font-size: 0.9375rem;
-  color: var(--muted);
+/* The sheet keeps the same light colours in both schemes, like a printed page. */
+.resume {
+  --paper: var(--cream);
+  --paper-2: var(--cream-2);
+  --ink: var(--navy);
+  --muted: var(--navy-muted);
+  --hair: #d8d0bf;
+  --signal: var(--cobalt);
+  position: relative;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 1rem + 3vw, 3.5rem) clamp(1.25rem, 0.5rem + 3.5vw, 3.5rem) clamp(2.25rem, 1.25rem + 4vw, 4.5rem);
+  border-radius: 6px;
+  font-family: var(--font-serif);
+  box-shadow:
+    0 2px 4px rgb(8 16 80 / 0.18),
+    0 30px 60px -24px rgb(8 16 80 / 0.6);
+}
+.tape-left {
+  top: -0.75rem;
+  left: clamp(1rem, 6%, 3.5rem);
+  rotate: -7deg;
+}
+.tape-right {
+  top: -0.75rem;
+  right: clamp(1rem, 6%, 3.5rem);
+  rotate: 5deg;
 }
 
 .main {
@@ -385,18 +366,22 @@ const references = resumeReferenceBuilds.map(item => ({
   }
 }
 .download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--cobalt);
+  color: var(--cream);
+  font-family: var(--font-sans);
   font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms ease;
 }
-
-.portrait {
-  float: right;
-  width: clamp(4rem, 11vw, 7rem);
-  margin-left: 0.85rem;
-  border: 1px solid var(--hair);
-}
-.case-study-link {
-  margin-top: 0.7rem;
-  font-size: 0.9375rem;
+.download:hover {
+  background: var(--cobalt-deep);
 }
 .name {
   font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
@@ -580,35 +565,7 @@ const references = resumeReferenceBuilds.map(item => ({
   display: none;
 }
 
-/* Reference builds: cards on the home page, one short list on the résumé. */
-.wide {
-  max-width: none;
-}
-.builds {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2.75rem 2rem;
-  margin-top: 1.5rem;
-}
-@media (width >= 40rem) {
-  .builds {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* Compact builds run the full width as a row, with a smaller screenshot. */
-  .builds > .row {
-    grid-column: 1 / -1;
-    padding-top: 2rem;
-    border-top: 1px solid var(--hair);
-  }
-  .builds > .row + .row {
-    margin-top: -0.75rem;
-  }
-}
-.lab-link {
-  margin-top: 2rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--hair);
-}
+/* Reference builds: one short list. */
 .reference-intro {
   max-width: 42rem;
   margin-bottom: 0.75rem;
@@ -645,7 +602,10 @@ const references = resumeReferenceBuilds.map(item => ({
     --signal: #000;
     --print-serif: Charter, "Bitstream Charter", Georgia, "DejaVu Serif", serif;
     max-width: none;
+    margin: 0;
     padding: 0;
+    border-radius: 0;
+    box-shadow: none;
     color: #000;
     background: #fff;
     font-family: var(--print-serif);
@@ -791,11 +751,6 @@ const references = resumeReferenceBuilds.map(item => ({
     font-size: 9.2pt;
     line-height: 1.38;
   }
-  .entry-note {
-    margin-top: 2pt;
-    font-size: 9.2pt;
-    color: #444;
-  }
   .bullets {
     margin-top: 4pt;
   }
@@ -840,13 +795,6 @@ const references = resumeReferenceBuilds.map(item => ({
     line-height: 1.38;
   }
 
-  .builds {
-    display: block;
-    margin-top: 4pt;
-  }
-  .builds > li + li {
-    margin-top: 6pt;
-  }
   .reference-intro {
     max-width: none;
     margin-bottom: 4pt;

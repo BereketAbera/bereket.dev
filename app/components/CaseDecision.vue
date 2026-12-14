@@ -4,8 +4,11 @@ defineProps<{ title: string }>()
 
 <template>
   <section class="decision">
-    <p class="label !text-signal">
-      Decision
+    <p class="kicker">
+      <span
+        class="dot"
+        aria-hidden="true"
+      />Decision
     </p>
     <h3 class="decision-title">
       {{ title }}
@@ -15,21 +18,15 @@ defineProps<{ title: string }>()
         v-if="$slots.instead"
         class="decision-row"
       >
-        <dt class="label">
-          Instead of
-        </dt>
+        <dt>Instead of</dt>
         <dd><slot name="instead" /></dd>
       </div>
       <div class="decision-row">
-        <dt class="label">
-          Why
-        </dt>
+        <dt>Why</dt>
         <dd><slot name="why" /></dd>
       </div>
       <div class="decision-row">
-        <dt class="label">
-          Cost
-        </dt>
+        <dt>Cost</dt>
         <dd><slot name="cost" /></dd>
       </div>
     </dl>
@@ -39,15 +36,41 @@ defineProps<{ title: string }>()
 <style scoped>
 .decision {
   max-width: 44rem;
-  border-top: 2px solid var(--ink);
-  padding-top: 0.75rem;
-  margin-block: 2.75rem !important;
+  margin-block: 2.5rem !important;
+  padding: 1.15rem 1.15rem 0.35rem;
+  border-radius: 1rem;
+  background: var(--paper-2);
+}
+@media (min-width: 40rem) {
+  .decision {
+    padding: 1.4rem 1.6rem 0.5rem;
+  }
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--tomato);
 }
 .decision-title {
-  margin-top: 0.3rem !important;
-  font-size: 1.25rem;
-  line-height: 1.3;
-  font-weight: 600;
+  margin-top: 0.45rem !important;
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .decision dl {
   margin-top: 0.85rem;
@@ -57,16 +80,22 @@ defineProps<{ title: string }>()
 .decision-row {
   display: grid;
   gap: 0.2rem;
-  padding-block: 0.7rem;
+  padding-block: 0.75rem;
   border-top: 1px solid var(--hair);
 }
-@media (width >= 40rem) {
+@media (min-width: 40rem) {
   .decision-row {
     grid-template-columns: 6.5rem minmax(0, 1fr);
     gap: 1.25rem;
   }
 }
 .decision-row dt {
-  padding-top: 0.2rem;
+  padding-top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 </style>

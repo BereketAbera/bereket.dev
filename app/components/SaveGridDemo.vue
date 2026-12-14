@@ -530,10 +530,19 @@ function reset() {
   max-width: none;
 }
 .frame {
+  overflow: hidden;
   border: 1px solid var(--hair);
+  border-radius: 1rem;
   background: var(--paper);
+  font-family: var(--font-sans);
   font-size: 0.9375rem;
   line-height: 1.4;
+  box-shadow: 0 16px 30px -18px rgb(20 26 60 / 0.35);
+}
+@media (prefers-color-scheme: dark) {
+  .frame {
+    box-shadow: 0 18px 34px -16px rgb(0 0 0 / 0.7);
+  }
 }
 .bar,
 .foot {
@@ -546,6 +555,22 @@ function reset() {
 }
 .bar {
   border-bottom: 1px solid var(--hair);
+  background: var(--paper-2);
+}
+/* The "Interactive rebuild · made-up data" note reads as a sticker. */
+.bar .label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 .foot {
   border-top: 1px solid var(--hair);
@@ -561,24 +586,37 @@ function reset() {
 .filter input {
   width: 7.5rem;
   min-height: 2.25rem;
-  border: 1px solid var(--hair);
+  border: 1.5px solid var(--hair);
+  border-radius: 999px;
   background: var(--paper);
-  padding: 0 0.6rem;
+  padding: 0 0.85rem;
   font: inherit;
 }
 button {
   min-height: 2.25rem;
-  border: 1px solid var(--ink);
-  padding: 0 0.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 0.95rem;
+  background: transparent;
+  color: var(--ink);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 140ms ease;
+}
+button:not(:disabled):hover {
+  background: var(--paper);
 }
 button.primary {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--signal);
+  background: var(--signal);
   color: var(--paper);
 }
+button.primary:hover {
+  background: color-mix(in srgb, var(--signal) 88%, var(--ink));
+}
 button.primary[aria-disabled="true"] {
+  border-color: var(--hair);
   background: transparent;
   color: var(--muted);
   cursor: progress;
@@ -675,10 +713,11 @@ td.spotlight {
 }
 .story {
   margin: 0;
-  padding: 0.7rem 0.75rem;
+  padding: 0.75rem 0.85rem;
   border-top: 1px solid var(--hair);
   min-height: 3.6rem;
   line-height: 1.45;
+  font-weight: 500;
 }
 .story.empty {
   color: var(--muted);
@@ -715,6 +754,7 @@ td[data-state="unsaved"] .dot {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 1.5rem;
   cursor: pointer;
 }
 .guard input {
@@ -737,8 +777,9 @@ td[data-state="unsaved"] .dot {
   }
 }
 .log {
-  padding: 0.55rem 0.75rem 0.7rem;
+  padding: 0.55rem 0.85rem 0.75rem;
   border-top: 1px solid var(--hair);
+  background: var(--paper-2);
   font-size: 0.78rem;
   line-height: 1.5;
   min-height: 5.6rem;
@@ -756,8 +797,9 @@ td[data-state="unsaved"] .dot {
   color: var(--signal);
 }
 figcaption {
-  margin-top: 0.625rem;
-  font-size: 0.875rem;
+  margin-top: 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--muted);
   text-wrap: pretty;

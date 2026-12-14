@@ -61,6 +61,25 @@ function onClose() {
 function onDialogClick(event: MouseEvent) {
   if (event.target === dialog.value) dialog.value?.close()
 }
+
+/*
+ * Each screen is a taped print. On wide screens the prints lean by small, alternating angles
+ * and straighten and lift on hover; on narrower screens and for reduced motion they stay put.
+ */
+const tilts = [-1.1, 0.8, -0.6, 1]
+const tiltOf = (index: number) => tilts[index % tilts.length] ?? 0
+const reduced = useReducedMotion()
+const leaning = ref(false)
+let query: MediaQueryList | undefined
+const sync = () => (leaning.value = query?.matches ?? false)
+onMounted(() => {
+  query = window.matchMedia('(min-width: 64rem) and (hover: hover)')
+  sync()
+  query.addEventListener('change', sync)
+})
+onBeforeUnmount(() => query?.removeEventListener('change', sync))
+const hoverFor = (tilt: number) => leaning.value && !reduced.value ? { rotate: -tilt, y: -6 } : undefined
+const spring = { type: 'spring', stiffness: 260, damping: 24 } as const
 </script>
 
 <template>
@@ -73,14 +92,22 @@ function onDialogClick(event: MouseEvent) {
       :class="{ quad: phones.length === 4 }"
       :style="{ '--count': phones.length }"
     >
-      <button
-        v-for="shot in phones"
+      <Motion
+        v-for="(shot, i) in phones"
         :key="shot.src"
+        as="button"
         type="button"
         class="shot phone"
+        :style="{ '--tilt': `${tiltOf(i)}deg` }"
         :aria-label="`Enlarge: ${shot.alt}`"
+        :while-hover="hoverFor(tiltOf(i))"
+        :transition="spring"
         @click="open(shot, $event)"
       >
+        <span
+          class="tape"
+          aria-hidden="true"
+        />
         <img
           :src="shot.src"
           :alt="shot.alt"
@@ -89,15 +116,23 @@ function onDialogClick(event: MouseEvent) {
           loading="lazy"
           decoding="async"
         >
-      </button>
+      </Motion>
     </div>
-    <button
+    <Motion
       v-if="web"
+      as="button"
       type="button"
       class="shot web"
+      :style="{ '--tilt': '-0.5deg' }"
       :aria-label="`Enlarge: ${web.alt}`"
+      :while-hover="hoverFor(-0.5)"
+      :transition="spring"
       @click="open(web, $event)"
     >
+      <span
+        class="tape"
+        aria-hidden="true"
+      />
       <img
         :src="web.src"
         :alt="web.alt"
@@ -106,7 +141,7 @@ function onDialogClick(event: MouseEvent) {
         loading="lazy"
         decoding="async"
       >
-    </button>
+    </Motion>
     <figcaption>
       Development build with staged demo data and fictional names: a provider profile, a confirmed booking{{ compact ? '' : ', a task with bids' }} and the Amharic interface{{ compact ? '' : ', then the web app' }}. Select a screen to see it full size. Payments run in a payment sandbox, and the app is not in the stores yet.
     </figcaption>
@@ -184,30 +219,78 @@ function onDialogClick(event: MouseEvent) {
   display: grid;
   grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
   gap: 0.75rem;
+  /* Room above the prints for their tape. */
+  padding-top: 0.7rem;
+}
+@media (min-width: 40rem) {
+  .phones {
+    gap: 1.25rem;
+  }
 }
 @media (width < 30rem) {
   .phones.quad {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.5rem;
   }
 }
 .shot {
+  position: relative;
   display: block;
   width: 100%;
-  padding: 0;
-  border: 1px solid var(--hair);
-  background: var(--paper-2);
+  padding: 0.35rem;
+  border: 0;
+  border-radius: 3px;
+  background: #fffdf8;
+  box-shadow:
+    0 1px 2px rgb(20 26 60 / 0.12),
+    0 16px 30px -14px rgb(20 26 60 / 0.38);
   cursor: zoom-in;
-  transition: border-color 120ms ease, transform 120ms ease;
+  transition: box-shadow 220ms ease;
 }
-.shot:hover {
-  border-color: var(--ink);
+@media (min-width: 64rem) {
+  .shot {
+    rotate: var(--tilt, 0deg);
+  }
+}
+@media (hover: hover) {
+  .shot:hover {
+    box-shadow:
+      0 2px 4px rgb(20 26 60 / 0.12),
+      0 26px 44px -16px rgb(20 26 60 / 0.45);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .shot {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.4),
+      0 18px 34px -14px rgb(0 0 0 / 0.7);
+  }
+}
+.tape {
+  top: -0.65rem;
+  left: 50%;
+  z-index: 1;
+  width: 3.25rem;
+  height: 1.1rem;
+  margin-left: -1.625rem;
+  rotate: -3deg;
 }
 .phone {
-  border-radius: 0.9rem;
-  overflow: hidden;
+  border-radius: 1.1rem;
+}
+.phone img {
+  border-radius: 0.8rem;
 }
 .web {
-  margin-top: 0.75rem;
+  margin-top: 1.75rem;
+  padding: 0.5rem;
+}
+.web .tape {
+  width: 5.5rem;
+  height: 1.35rem;
+  margin-left: -2.75rem;
+  top: -0.85rem;
+  rotate: 2deg;
 }
 .shot img {
   display: block;
@@ -215,8 +298,9 @@ function onDialogClick(event: MouseEvent) {
   height: auto;
 }
 figcaption {
-  margin-top: 0.625rem;
-  font-size: 0.875rem;
+  margin-top: 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--muted);
   text-wrap: pretty;
@@ -227,12 +311,14 @@ figcaption {
   max-width: min(96vw, 80rem);
   max-height: 96dvh;
   padding: 0;
-  border: 1px solid var(--hair);
+  border: 0;
+  border-radius: 0.75rem;
   background: var(--paper);
   color: var(--ink);
+  font-family: var(--font-sans);
 }
 .viewer::backdrop {
-  background: rgb(0 0 0 / 0.72);
+  background: rgb(13 18 48 / 0.82);
 }
 .viewer-frame {
   display: grid;
@@ -279,11 +365,16 @@ figcaption {
 .viewer-tools button {
   min-width: 2.75rem;
   min-height: 2.5rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--ink);
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
   background: transparent;
   color: inherit;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
+}
+.viewer-tools button:hover {
+  background: var(--paper-2);
 }
 </style>

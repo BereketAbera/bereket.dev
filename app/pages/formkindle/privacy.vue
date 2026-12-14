@@ -7,21 +7,33 @@ usePageMeta({
 </script>
 
 <template>
-  <article class="wrap py-9 lg:py-14">
-    <div class="max-w-[46rem]">
-      <header>
-        <p class="label">
+  <article class="page">
+    <header class="on-cobalt band">
+      <div class="wrap pt-10 pb-16 lg:pt-14 lg:pb-20">
+        <p class="chip">
           FormKindle
         </p>
-        <h1 class="mt-4 text-[clamp(2rem,1.3rem+2.6vw,3.25rem)] leading-[1.08] font-[480] tracking-[-0.02em]">
+        <h1 class="display mt-5 text-[clamp(2.25rem,1.4rem+3vw,3.875rem)] text-cream">
           Privacy policy
         </h1>
-        <p class="text-muted mt-4 text-sm">
+        <p class="mt-5 text-[1rem] text-on-cobalt-muted">
           Last updated: <time datetime="2026-11-24">24 November 2026</time>
         </p>
-      </header>
+      </div>
+      <svg
+        class="edge"
+        viewBox="0 0 1440 24"
+        preserveAspectRatio="xMinYMax slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M0 24V13l38-4 41 6 52-7 47 5 61-6 39 7 58-5 44 3 67-7 49 6 36-3 63 5 55-6 42 4 71-5 38 6 57-7 46 5 64-3 41 4 59-6 48 7 53-5 39 3 62-6 44 5 51-4 47 6 39-3 33 2V24Z" />
+      </svg>
+    </header>
 
-      <div class="policy-copy mt-8 text-[1.0625rem] leading-[1.7]">
+    <div class="wrap pt-12 pb-20 lg:pt-16 lg:pb-24">
+      <div class="max-w-[42rem]">
+      <div class="policy-copy text-[1.0625rem] leading-[1.7]">
         <p>This policy covers the FormKindle Chrome extension, developed by Bereket Abera. FormKindle generates synthetic data for development and QA forms. The extension has no account system, backend service, advertising, analytics, or telemetry.</p>
 
         <section aria-labelledby="local-processing">
@@ -59,20 +71,61 @@ usePageMeta({
           <p>Public developer contact: <a href="mailto:bereket5042@gmail.com">bereket5042@gmail.com</a>.</p>
         </section>
       </div>
+      </div>
     </div>
   </article>
 </template>
 
 <style scoped>
+.page {
+  overflow-x: clip;
+}
+.band {
+  position: relative;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.3rem 1rem;
+  border-radius: 0.45rem;
+  background: var(--sun);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 6px 14px rgb(8 16 80 / 0.28);
+  rotate: -2deg;
+}
+/* A torn paper edge where the reading area starts. */
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+}
+.edge path {
+  fill: var(--paper);
+}
+
+/* Long-form reading in Literata, headings in Jost. */
+.policy-copy {
+  font-family: var(--font-serif);
+}
 .policy-copy section {
-  margin-top: 2.25rem;
+  margin-top: 2.5rem;
 }
 
 .policy-copy h2 {
   margin-bottom: 0.75rem;
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.3;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
 }
 
 .policy-copy p + p {
